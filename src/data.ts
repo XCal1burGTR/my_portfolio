@@ -75,6 +75,14 @@ export const projects: Project[] = [
     live: 'https://xcal1burgtr.github.io/ui_library/',
   },
   {
+    name: 'Frappe Guides',
+    summary:
+      'Step-by-step guides for installing and running Frappe and ERPNext versions 14, 15 and 16 on Ubuntu, each with a development setup and a production setup (nginx, supervisor, multitenancy, SSL).',
+    stack: 'Docusaurus, React, MDX, GitHub Actions',
+    live: 'https://xcal1burgtr.github.io/frappe-guides/',
+    code: 'https://github.com/XCal1burGTR/frappe-guides',
+  },
+  {
     name: 'Network Scanner',
     summary:
       'A LAN scanner with a web UI that finds every device on the network, says what each probably is and why, and flags new arrivals.',
