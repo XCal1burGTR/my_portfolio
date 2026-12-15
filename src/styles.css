@@ -1,0 +1,45 @@
+/* Layout only. Colours, surfaces and typography come from the Xtremisx UI theme variables (--xu-*). */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.pf-loading { min-height: 100vh; display: grid; place-items: center; color: #9aa4bf; background: #0b1020; }
+.pf-fallback { max-width: 40rem; margin: 4rem auto; padding: 0 1.25rem; font-family: system-ui, sans-serif; line-height: 1.6; }
+
+.pf-backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.pf-backdrop span { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .45; }
+.pf-backdrop span:nth-child(1) { width: 38rem; height: 38rem; top: -12rem; left: -10rem; background: var(--xu-accent); }
+.pf-backdrop span:nth-child(2) { width: 30rem; height: 30rem; top: 35%; right: -10rem; background: #6d5df6; opacity: .35; }
+.pf-backdrop span:nth-child(3) { width: 28rem; height: 28rem; bottom: -10rem; left: 25%; background: #1fb6a6; opacity: .3; }
+
+.pf-wrap, .pf-footer, header[class*="xu"], nav { position: relative; z-index: 1; }
+.pf-wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
+.pf-skip { position: absolute; left: -999px; top: 0; z-index: 20; padding: .5rem 1rem; background: var(--xu-surface); color: var(--xu-fg); }
+.pf-skip:focus { left: .5rem; top: .5rem; }
+
+.pf-brand { color: var(--xu-fg); font-weight: 700; text-decoration: none; letter-spacing: -.01em; }
+.pf-brand span { color: var(--xu-accent); }
+.pf-actions { display: flex; align-items: center; gap: .5rem; }
+
+.pf-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding: 4.5rem 0 2.5rem; }
+.pf-cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; }
+
+.pf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+
+.pf-section { padding: 3.5rem 0 0; }
+.pf-section-head { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1.5rem; }
+.pf-stack { display: flex; flex-direction: column; gap: 1rem; }
+.pf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; align-items: stretch; }
+.pf-grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.pf-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .75rem; }
+.pf-list { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .4rem; }
+.pf-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pf-divider { margin: 1rem 0; }
+.pf-contact { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; justify-content: space-between; }
+
+.pf-footer { max-width: 68rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+
+@media (max-width: 640px) {
+  .pf-hero { padding-top: 2.5rem; }
+}

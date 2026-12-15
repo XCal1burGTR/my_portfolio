@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+# Source resume files; only the PDF in public/ is published
+Resume_*.docx
+Resume_*.pdf
