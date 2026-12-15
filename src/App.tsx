@@ -1,18 +1,16 @@
-import { Component, Suspense, type ReactNode } from 'react';
-import {
-  ThemeProvider, ThemeToggle, Navbar, Button, Card, CardHeader, CardTitle, CardDescription, CardBody, CardFooter,
-  Badge, Chip, Avatar, StatCard, Heading, Text, Link, Divider,
-} from './ui';
-import { profile, stats, experience, skills, projects, education, certifications } from './data';
+import { Component, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { ThemeProvider, Navbar, Button, Card, Heading, Text, Link, Divider } from './ui';
+import { profile, experience, projects, skills, education, certifications } from './data';
 
 const resumeUrl = `${import.meta.env.BASE_URL}${profile.resume}`;
 const mailtoUrl = `mailto:${profile.email}`;
-const NAV = [
-  { label: 'Experience', href: '#experience' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Education', href: '#education' },
-  { label: 'Contact', href: '#contact' },
+
+const SECTIONS = [
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'education', label: 'Education' },
+  { id: 'contact', label: 'Contact' },
 ];
 
 /** The library's Button renders a <button> only, so link-style buttons navigate in a click handler. */
@@ -41,160 +39,141 @@ class RemoteBoundary extends Component<{ children: ReactNode }, { failed: boolea
     if (!this.state.failed) return this.props.children;
     return (
       <div className="pf-fallback">
-        <h1>{profile.name}</h1>
+        <h1>{profile.fullName}</h1>
         <p>{profile.role}. The interface library could not be loaded, so here are the essentials.</p>
-        <p><a href={resumeUrl}>Download resume (PDF)</a> · <a href={`mailto:${profile.email}`}>{profile.email}</a> · <a href={profile.linkedin}>LinkedIn</a> · <a href={profile.github}>GitHub</a></p>
+        <p><a href={resumeUrl}>Download resume (PDF)</a> · <a href={mailtoUrl}>{profile.email}</a> · <a href={profile.linkedin}>LinkedIn</a> · <a href={profile.github}>GitHub</a></p>
       </div>
     );
   }
 }
 
-function Section({ id, title, lead, children }: { id: string; title: string; lead?: string; children: ReactNode }) {
+/** Which section is under the reading line, for the navbar's current-page marker. */
+function useActiveSection() {
+  const [active, setActive] = useState('');
+  useEffect(() => {
+    const els = SECTIONS.map((s) => document.getElementById(s.id)).filter((e): e is HTMLElement => !!e);
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: '-30% 0px -60% 0px' },
+    );
+    els.forEach((el) => io.observe(el));
+    const onTop = () => window.scrollY < 200 && setActive('');
+    window.addEventListener('scroll', onTop, { passive: true });
+    return () => { io.disconnect(); window.removeEventListener('scroll', onTop); };
+  }, []);
+  return active;
+}
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section id={id} className="pf-section" aria-labelledby={`${id}-h`}>
-      <div className="pf-section-head">
-        <Heading level={2} size="xl" id={`${id}-h`}>{title}</Heading>
-        {lead && <Text tone="muted" measure>{lead}</Text>}
-      </div>
-      {children}
+      <Heading level={2} size="md" id={`${id}-h`} className="pf-section-title">{title}</Heading>
+      <div className="pf-section-body">{children}</div>
     </section>
   );
 }
 
 function Page() {
+  const active = useActiveSection();
   return (
-    <ThemeProvider page defaultMode="dark" defaultAccent="teal" defaultGlass storageKey="portfolio-theme">
-      <div className="pf-backdrop" aria-hidden="true"><span /><span /><span /></div>
+    <ThemeProvider page defaultMode="light" defaultAccent="black">
       <a className="pf-skip" href="#main">Skip to content</a>
       <Navbar
         sticky
-        brand={<a href="#top" className="pf-brand">Krisnananda<span>.dev</span></a>}
-        links={NAV}
-        actions={
-          <div className="pf-actions">
-            <ThemeToggle />
-            <LinkButton href={resumeUrl} download size="sm">Resume</LinkButton>
-          </div>
-        }
+        aria-label="Primary"
+        brand={<a href="#top" className="pf-brand">{profile.name}</a>}
+        links={SECTIONS.map((s) => ({ label: s.label, href: `#${s.id}`, current: active === s.id }))}
+        actions={<LinkButton href={resumeUrl} download size="sm">Resume</LinkButton>}
       />
       <main id="main" className="pf-wrap">
         <header id="top" className="pf-hero">
-          <Avatar name={profile.shortName} size="xl" />
-          <Badge dot status="success">Open to opportunities</Badge>
-          <Heading level={1} size="2xl">{profile.name}</Heading>
-          <Text size="xl" tone="accent" weight="semibold">{profile.role} · {profile.location}</Text>
-          <Text size="lg" tone="muted" measure>{profile.tagline}</Text>
+          <Text size="sm" tone="muted" className="pf-eyebrow">{profile.role} · {profile.location}</Text>
+          <Heading level={1} size="2xl" className="pf-name">{profile.fullName}</Heading>
+          <Text size="lg" measure className="pf-intro">{profile.intro}</Text>
           <div className="pf-cta">
             <LinkButton href={resumeUrl} download size="lg">Download resume</LinkButton>
-            <LinkButton href={mailtoUrl} size="lg" variant="outline">Contact me</LinkButton>
-            <LinkButton href={profile.linkedin} external size="lg" variant="ghost">LinkedIn</LinkButton>
-            <LinkButton href={profile.github} external size="lg" variant="ghost">GitHub</LinkButton>
+            <LinkButton href={mailtoUrl} size="lg" variant="outline">Email me</LinkButton>
           </div>
+          <Text size="sm" tone="muted" className="pf-social">
+            <Link href={profile.linkedin} external>LinkedIn</Link>
+            <span aria-hidden="true"> · </span>
+            <Link href={profile.github} external>GitHub</Link>
+          </Text>
         </header>
 
-        <div className="pf-stats">
-          {stats.map((s) => <StatCard key={s.label} label={`${s.label} · ${s.note}`} value={s.value} />)}
-        </div>
-
-        <Section id="experience" title="Experience" lead="Healthcare software, IoT and AI, and ERP delivery across three teams.">
-          <div className="pf-stack">
+        <Section id="experience" title="Experience">
+          <ol className="pf-jobs">
             {experience.map((job) => (
-              <Card key={job.id} variant={job.status === 'current' ? 'accent' : 'elevated'}>
-                <CardHeader>
-                  <div className="pf-row">
-                    <CardTitle>{job.role} · {job.company}</CardTitle>
-                    <Badge variant={job.status === 'current' ? 'solid' : 'soft'}>{job.period}</Badge>
-                  </div>
-                </CardHeader>
-                <CardBody>
-                  <ul className="pf-list">{job.points.map((p) => <li key={p}>{p}</li>)}</ul>
-                </CardBody>
-                <CardFooter>{job.tags.map((t) => <Chip key={t}>{t}</Chip>)}</CardFooter>
-              </Card>
+              <li key={job.id} className="pf-job">
+                <div className="pf-job-head">
+                  <Heading level={3} size="sm">{job.role}, {job.company}</Heading>
+                  <Text as="span" size="sm" tone="muted" className="pf-period">{job.period}</Text>
+                </div>
+                <ul className="pf-list">{job.points.map((p) => <li key={p}>{p}</li>)}</ul>
+                <Text size="sm" tone="muted" className="pf-stack-line">{job.stack}</Text>
+              </li>
             ))}
-          </div>
+          </ol>
         </Section>
 
-        <Section id="projects" title="Projects" lead="Personal projects, with live demos where one is deployed. New ones get added here as they ship.">
-          <div className="pf-grid">
+        <Section id="projects" title="Projects">
+          <ul className="pf-projects">
             {projects.map((p) => (
-              <Card key={p.name} interactive={false}>
-                <CardHeader>
-                  <CardTitle>{p.name}</CardTitle>
-                  <CardDescription>{p.summary}</CardDescription>
-                </CardHeader>
-                <CardBody>
+              <li key={p.name}>
+                <Card variant="outlined" padding="md" className="pf-project">
+                  <Heading level={3} size="sm">{p.name}</Heading>
+                  <Text size="sm" className="pf-summary">{p.summary}</Text>
                   {p.note && <Text size="sm" tone="muted">{p.note}</Text>}
-                </CardBody>
-                <CardFooter>
-                  {p.tags.map((t) => <Chip key={t}>{t}</Chip>)}
-                </CardFooter>
-                {(p.live || p.code) && (
-                  <CardFooter>
-                    {p.live && <LinkButton href={p.live} external size="sm">Live demo</LinkButton>}
-                    {p.code && <LinkButton href={p.code} external size="sm" variant="outline">Source</LinkButton>}
-                  </CardFooter>
-                )}
-              </Card>
+                  <Text size="sm" tone="muted" className="pf-stack-line">{p.stack}</Text>
+                  {(p.live || p.code) && (
+                    <div className="pf-links">
+                      {p.live && <LinkButton href={p.live} external size="sm" aria-label={`${p.name}: open live demo`}>Live demo</LinkButton>}
+                      {p.code && <LinkButton href={p.code} external size="sm" variant="outline" aria-label={`${p.name}: view source on GitHub`}>Source</LinkButton>}
+                    </div>
+                  )}
+                </Card>
+              </li>
             ))}
-          </div>
+          </ul>
         </Section>
 
         <Section id="skills" title="Skills">
-          <div className="pf-grid pf-grid-3">
-            {skills.map((g) => (
-              <Card key={g.group} padding="sm">
-                <CardHeader><CardTitle>{g.group}</CardTitle></CardHeader>
-                <CardBody><div className="pf-chips">{g.items.map((i) => <Chip key={i}>{i}</Chip>)}</div></CardBody>
-              </Card>
+          <dl className="pf-skills">
+            {skills.map((s) => (
+              <div key={s.group} className="pf-skill">
+                <dt>{s.group}</dt>
+                <dd>{s.items}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
         </Section>
 
-        <Section id="education" title="Education & certifications">
-          <div className="pf-grid">
-            <Card>
-              <CardHeader><CardTitle>Education</CardTitle></CardHeader>
-              <CardBody>
-                {education.map((e, i) => (
-                  <div key={e.school}>
-                    {i > 0 && <Divider className="pf-divider" />}
-                    <Text weight="semibold">{e.school}</Text>
-                    <Text size="sm">{e.degree}</Text>
-                    <Text size="sm" tone="muted">{e.meta}</Text>
-                  </div>
-                ))}
-              </CardBody>
-            </Card>
-            <Card>
-              <CardHeader><CardTitle>Certifications</CardTitle><CardDescription>Anthropic Academy, 2026</CardDescription></CardHeader>
-              <CardBody>
-                <div className="pf-chips">{certifications.anthropic.map((c) => <Chip key={c}>{c}</Chip>)}</div>
-                <Divider className="pf-divider" />
-                <ul className="pf-list">{certifications.other.map((c) => <li key={c}>{c}</li>)}</ul>
-              </CardBody>
-            </Card>
-          </div>
+        <Section id="education" title="Education and certifications">
+          <ul className="pf-edu">
+            {education.map((e) => (
+              <li key={e.school}>
+                <Text weight="semibold">{e.school}</Text>
+                <Text size="sm">{e.degree}</Text>
+                <Text size="sm" tone="muted">{e.meta}</Text>
+              </li>
+            ))}
+          </ul>
+          <Divider className="pf-divider" />
+          <ul className="pf-list">{certifications.map((c) => <li key={c}>{c}</li>)}</ul>
         </Section>
 
-        <Section id="contact" title="Let's talk" lead="Hiring for a healthcare, full-stack or AI-tooling role? The quickest way to reach me is email.">
-          <Card variant="accent" padding="lg">
-            <div className="pf-contact">
-              <div>
-                <Text size="lg" weight="semibold"><Link href={`mailto:${profile.email}`}>{profile.email}</Link></Text>
-                <Text tone="muted">{profile.location}</Text>
-              </div>
-              <div className="pf-cta">
-                <LinkButton href={mailtoUrl} size="lg">Email me</LinkButton>
-                <LinkButton href={resumeUrl} download size="lg" variant="outline">Download resume</LinkButton>
-              </div>
-            </div>
-          </Card>
+        <Section id="contact" title="Contact">
+          <Text size="lg" measure>Email is the quickest way to reach me. My resume is a one-click download.</Text>
+          <Text size="lg" weight="semibold" className="pf-mail"><Link href={mailtoUrl}>{profile.email}</Link></Text>
+          <div className="pf-cta">
+            <LinkButton href={mailtoUrl} size="lg">Email me</LinkButton>
+            <LinkButton href={resumeUrl} download size="lg" variant="outline">Download resume</LinkButton>
+          </div>
         </Section>
       </main>
       <footer className="pf-footer">
         <Text size="sm" tone="muted">
-          © {new Date().getFullYear()} {profile.shortName}. Built with <Link href="https://xcal1burgtr.github.io/ui_library/" external>Xtremisx UI</Link>, loaded live from its Module Federation remote.
+          © {new Date().getFullYear()} {profile.fullName}. Built with <Link href="https://xcal1burgtr.github.io/ui_library/" external>Xtremisx UI</Link>, loaded from its Module Federation remote.
         </Text>
       </footer>
     </ThemeProvider>
@@ -204,7 +183,7 @@ function Page() {
 export default function App() {
   return (
     <RemoteBoundary>
-      <Suspense fallback={<div className="pf-loading">Loading portfolio…</div>}>
+      <Suspense fallback={<div className="pf-loading">Loading…</div>}>
         <Page />
       </Suspense>
     </RemoteBoundary>

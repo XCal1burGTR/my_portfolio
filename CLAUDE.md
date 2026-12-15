@@ -19,7 +19,8 @@ npm run build        # dist/
 - `src/ui.tsx` is the **only** file importing `xtremisxUi/*`; everything else imports from `./ui`. Props are typed loosely (`any`). To use another component, add a `remote(...)` line there (names match `ui_library/federation.exposes.ts`).
 - The library's `Button` renders only a `<button>`, so link-style buttons use `LinkButton` in `App.tsx` (click handler). Adding `href` support to the library's Button would be better.
 - **All content lives in `src/data.ts`** (profile, stats, experience, skills, projects, education). Edit there, not in `App.tsx`.
-- Layout-only CSS in `src/styles.css`; colours come from the library's `--xu-*` variables, so theming (dark/light via `ThemeToggle`, accent, glass) stays in the library.
+- **Light mode only, by request** (`ThemeProvider defaultMode="light" defaultAccent="black"`, no theme toggle, no stored theme). Do not add dark mode, glass, glow or gradient blobs; the look is a plain editorial layout (serif headings via self-hosted `@fontsource-variable/newsreader`, Inter for body, hairline dividers).
+- `src/styles.css` is layout and type only; colours come from the library `--xu-*` variables. **Do not restyle library elements by tag** (e.g. `nav { position: relative }` once broke the sticky Navbar); unlayered CSS beats the library's layered utilities.
 - If the remote fails to load, `RemoteBoundary` shows a plain fallback with resume, email and links.
 
 ## Resume and privacy

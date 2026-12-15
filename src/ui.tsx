@@ -1,6 +1,6 @@
 // The ONLY file that imports xtremisxUi/*. Everything else imports from './ui'.
 // Each component is lazy-loaded from the deployed Xtremisx UI remote; props are typed loosely on purpose.
-import { lazy, type ComponentType, type ReactNode } from 'react';
+import { lazy, type ComponentType } from 'react';
 
 type Loader = () => Promise<Record<string, unknown>>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -27,20 +27,3 @@ export const Divider = remote(() => import('xtremisxUi/Divider'), 'Divider');
 export const Heading = remote(() => import('xtremisxUi/Typography'), 'Heading');
 export const Text = remote(() => import('xtremisxUi/Typography'), 'Text');
 export const Link = remote(() => import('xtremisxUi/Typography'), 'Link');
-
-/** Light/dark switch. useTheme is a hook, so it lives inside a lazily loaded component. */
-export const ThemeToggle = lazy<ComponentType<{ children?: ReactNode }>>(async () => {
-  const { useTheme } = (await import('xtremisxUi/ThemeProvider')) as { useTheme: () => { mode: string; setMode: (m: string) => void } };
-  const { Button: B } = (await import('xtremisxUi/Button')) as { Button: ComponentType<Any> };
-  return {
-    default: function ThemeToggle() {
-      const { mode, setMode } = useTheme();
-      const dark = mode !== 'light';
-      return (
-        <B variant="ghost" size="sm" iconOnly aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setMode(dark ? 'light' : 'dark')}>
-          <span aria-hidden="true">{dark ? '☀' : '☾'}</span>
-        </B>
-      );
-    },
-  };
-});
