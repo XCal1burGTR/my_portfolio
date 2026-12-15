@@ -19,7 +19,7 @@ function LinkButton({ href, download, external, ...rest }: { href: string; downl
     if (download) {
       const a = document.createElement('a');
       a.href = href;
-      a.download = '';
+      a.download = href.split('/').pop() || 'resume.pdf'; // explicit filename keeps the .pdf extension
       document.body.appendChild(a);
       a.click();
       a.remove();
