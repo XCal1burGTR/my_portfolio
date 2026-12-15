@@ -6,7 +6,7 @@ export const profile = {
   role: 'Software Engineer',
   location: 'Bhubaneswar, Odisha, India',
   intro:
-    'I work on hospital information systems at Tatvacare: React interfaces, gRPC services, and the data tooling that gets new hospitals live. Before that I built ERP, IoT and machine-learning systems.',
+    'I work on hospital information systems at Tatvacare: React interfaces, Node.js and gRPC services, and the data tooling that gets new hospitals live. Before that I built ERP, IoT and machine-learning systems.',
   email: 'krisnamahapatra7@gmail.com',
   github: 'https://github.com/XCal1burGTR',
   linkedin: 'https://www.linkedin.com/in/krisnananda-mahapatra-3b3170243',
@@ -20,13 +20,13 @@ export const experience = [
     role: 'Software Engineer',
     period: 'Feb 2026 – Present',
     points: [
-      'Building the hospital information system for in-patient and out-patient workflows: registration, admission, discharge, billing and clinical documentation.',
+      'Building the React frontend and Node.js services of the hospital information system for in-patient and out-patient workflows: registration, admission, discharge, billing and clinical documentation.',
       'Built a Python data-porting application that moves patient, service and master data into the database, setting up new hospital tenants and getting them live.',
       'Added AI agents to the porting tool to validate incoming data and flag wrong or inaccurate records.',
-      'Designing gRPC microservices for low-latency, strongly typed communication between frontend clients and backend services.',
+      'Designing gRPC microservices in Node.js and Express for low-latency, strongly typed communication between frontend clients and backend services.',
       'Working with the billing, pharmacy and lab teams to keep IP/OP data consistent and compliant.',
     ],
-    stack: 'React, Python, gRPC',
+    stack: 'React, Node.js, Express, gRPC, Python',
   },
   {
     id: 'genexa',

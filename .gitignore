@@ -6,3 +6,4 @@ dist
 # Source resume files; only the PDF in public/ is published
 Resume_*.docx
 Resume_*.pdf
+.vite
