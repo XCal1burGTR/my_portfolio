@@ -83,11 +83,11 @@ export const projects: Project[] = [
     note: 'The demo runs on sample data. Scanning a real network needs the local Python backend.',
   },
   {
-    name: 'WackyWok',
+    name: 'Obsidian (Android app)',
     summary:
-      'A responsive food-ordering site for an Indian-Chinese restaurant: category menu, persistent cart, delivery or takeaway checkout, saved addresses and a profile.',
-    stack: 'React, Vite',
-    code: 'https://github.com/XCal1burGTR/wackywok_restaurant_app',
+      "An Android app that downloads video and audio from supported sites and plays them in its own video and music player. It has a resumable download queue running as a foreground service, a share-sheet target, and a library that reads the phone's media.",
+    stack: 'Kotlin, Jetpack Compose, Media3, Room, yt-dlp',
+    note: 'Private repository. Distributed as a signed APK.',
   },
   {
     name: 'Shop Management POS',
@@ -107,12 +107,6 @@ export const projects: Project[] = [
     summary: 'A desktop app to download YouTube audio and video and play them from a music library.',
     stack: 'Electron',
     note: 'Private repository.',
-  },
-  {
-    name: 'Frappe and ERPNext install guides',
-    summary: 'Step-by-step guides for installing Frappe and ERPNext v14 and v15, post-install configuration and licensing.',
-    stack: 'Frappe, Linux',
-    code: 'https://github.com/XCal1burGTR/frappe-guides',
   },
 ];
 
